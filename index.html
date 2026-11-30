@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MY STUDY"><meta name="theme-color" content="#7c3aed">
 <title>MY STUDY</title>
 <style>
 :root{--bg:#f6f5f9;--card:#fff;--tx:#0c0c10;--mut:#6f6b7d;--bd:#e5e2ee;--ac:#7c3aed;--ac2:#efe9fd;--ok:#7c3aed;--bad:#d94b6a;--warn:#7c3aed;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
@@ -37,6 +37,20 @@ nav button.on{color:var(--ac)}
 textarea{width:100%;min-height:120px;border:1px solid var(--bd);border-radius:12px;padding:10px;background:var(--bg);color:var(--tx);font:12px monospace}
 .empty{text-align:center;color:var(--mut);padding:18px 6px}
 @media(min-width:900px){body{padding:0 0 0 190px}nav{top:0;right:auto;width:190px;flex-direction:column;border-top:0;border-right:1px solid var(--bd);padding:24px 10px;justify-content:flex-start}nav button{flex:none;text-align:left;font-size:15px;padding:12px;border-radius:12px}nav button b{display:inline;margin-right:8px}nav button.on{background:var(--ac2)}}
+
+/* --- mobile --- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{overflow-x:hidden}
+main{min-width:0;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.card,.li,h1,h2,h3,.pill{overflow-wrap:anywhere}img,video,canvas,svg{max-width:100%}
+table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+input,select,textarea{font-size:16px;min-width:0}
+.b,.b2,.x,.tabs button,.sm{min-height:44px}.x{padding:10px 12px}.tabs{-webkit-overflow-scrolling:touch;scrollbar-width:none}
+nav{padding-left:max(4px,env(safe-area-inset-left));padding-right:max(4px,env(safe-area-inset-right))}nav button{min-height:48px;font-size:11px}
+.sheet{max-height:88vh;max-height:88dvh;overscroll-behavior:contain}
+.big{font-size:clamp(24px,8vw,30px)}
+@media(max-width:480px){.li:has(.x){flex-wrap:wrap}.li:has(.x)>div:first-child{flex:1 1 100%}.row{flex-wrap:wrap}.row>button{min-width:120px}}
+@media(max-width:359px){.grid{grid-template-columns:1fr}main{padding-top:10px}}
+@media(min-width:900px){.sheet{border-radius:20px;margin:auto}.ov{align-items:center}nav button{min-height:0;font-size:15px}}
 </style></head><body>
 <main id="app"></main>
 <nav id="nav"></nav>
@@ -55,9 +69,9 @@ const WT={'Алгебра':A6,'Геометрия':A6,
 'Биология':['Самостоятельная работа','Контрольная работа','Проверочная работа','Лабораторная работа','Практическая работа','Тест','Устный ответ','Домашняя работа'],
 'Вероятность и статистика':['Самостоятельная работа','Контрольная работа','Проверочная работа','Тест','Практическая работа','Домашняя работа','Устный ответ'],
 'Информатика':['Самостоятельная работа','Контрольная работа','Практическая работа','Проверочная работа','Тест','Проект','Домашняя работа','Устный ответ']};
-const triTabs=()=>`<div class="tabs">${[[0,'Год'],[1,'1 триместр'],[2,'2 триместр'],[3,'3 триместр']].map(x=>`<button class="${trf==x[0]?'on':''}" onclick="trf=${x[0]};render()">${x[1]}</button>`).join('')}</div>`;
+const triTabs=()=>`<div class="tabs">${[[1,'1 триместр'],[2,'2 триместр'],[3,'3 триместр'],[0,'Год']].map(x=>`<button class="${trf==x[0]?'on':''}" onclick="trf=${x[0]};render()">${x[1]}</button>`).join('')}</div>`;
 const ST=['Не начато','В процессе','Выполнено'],PR=['Низкий','Средний','Высокий'];
-let S={grades:[],tasks:[],sessions:[],exams:[],timer:null},view='home',sub=null,tf='all',pf='today',trf=0,db;
+let S={grades:[],tasks:[],sessions:[],exams:[],timer:null},view='home',sub=null,tf='all',pf='today',trf=2,db;
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const iso=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const ago=n=>iso(new Date(Date.now()-n*864e5)),uid=()=>Math.random().toString(36).slice(2,9);
@@ -145,7 +159,7 @@ const tm=s=>parseInt(s.slice(0,2))*60+parseInt(s.slice(3)),nowM=()=>{const d=new
 function nextL(){const m=nowM(),l=S.sched.filter(x=>x.d==dow()).sort((a,b)=>a.s<b.s?-1:1),cur=l.find(x=>tm(x.s)<=m&&m<tm(x.e)),nx=l.filter(x=>tm(x.s)>m).slice(0,3);
 return`<div class="card"><h2>Уроки сегодня</h2>${l.length?(cur?`<div class="li"><div><b>Сейчас: ${esc(cur.n)}</b><div class="mut">до ${cur.e}</div></div></div>`:'')+nx.map((x,i)=>`<div class="li"><div>${esc(x.n)}<div class="mut">${x.s}–${x.e}${i==0&&!cur?', через '+(tm(x.s)-m)+' мин':''}</div></div></div>`).join('')+(!cur&&!nx.length?'<div class="mut">Уроки на сегодня закончились.</div>':''):'<div class="mut">Сегодня уроков нет.</div>'}</div>`}
 V.sched=()=>{const m=nowM(),td=dow(),l=S.sched.filter(x=>x.d==sd).sort((a,b)=>a.s<b.s?-1:1),nxt=sd==td?l.find(x=>tm(x.s)>m):null;
-return`<h1>Расписание</h1><div class="tabs">${DN.slice(1).map((n,i)=>`<button class="${sd==i+1?'on':''}" onclick="sd=${i+1};render()">${n}${td==i+1?' •':''}</button>`).join('')}</div>${sd==td?nextL():''}<button class="b" style="width:100%;margin-bottom:12px" onclick="lForm()">+ Добавить урок</button><div class="card"><h2>${DF[sd]}</h2>${l.length?l.map(x=>{const now=sd==td&&tm(x.s)<=m&&m<tm(x.e);return`<div class="li" style="${now?'background:var(--ac2);border-radius:10px;padding:10px':''}"><div><b>${x.s}–${x.e}</b> ${esc(x.n)}${now?' <span class="pill">сейчас</span>':x==nxt?` <span class="pill">через ${tm(x.s)-m} мин</span>`:''}<div class="mut">${x.r?'каб. '+esc(x.r)+' ':''}${esc(x.c)}</div>${x.z?`<div style="white-space:pre-wrap;margin:6px 0">${esc(x.z)}</div>`:''}${tpRow(x)}</div><button class="x" style="color:var(--ac)" onclick="lesOpen('${x.id}')">Материалы урока</button><button class="x" style="color:var(--ac)" onclick="tpPick('${x.id}')">Тема</button><button class="x" style="color:var(--ac)" onclick="lForm('${x.id}')">Изм.</button><button class="x" onclick="lDel('${x.id}')">✕</button></div>`}).join(''):'<div class="empty">В этот день уроков нет</div>'}</div><div class="mut">Расписание повторяется каждую неделю. Любой урок можно изменить или удалить, и изменения сохранятся навсегда.</div>`};
+return`<h1>Расписание</h1><div class="tabs">${DN.slice(1).map((n,i)=>`<button class="${sd==i+1?'on':''}" onclick="sd=${i+1};render()">${n}${td==i+1?' •':''}</button>`).join('')}</div>${sd==td?nextL():''}<button class="b" style="width:100%;margin-bottom:12px" onclick="lForm()">+ Добавить урок</button><div class="card"><h2>${DF[sd]}</h2>${l.length?l.map(x=>{const now=sd==td&&tm(x.s)<=m&&m<tm(x.e);return`<div class="li" style="${now?'background:var(--ac2);border-radius:10px;padding:10px':''}"><div><b>${x.s}–${x.e}</b> ${esc(x.n)}${now?' <span class="pill">сейчас</span>':x==nxt?` <span class="pill">через ${tm(x.s)-m} мин</span>`:''}<div class="mut">${x.r?'каб. '+esc(x.r)+' ':''}${esc(x.c)}</div>${x.z?`<div style="white-space:pre-wrap;margin:6px 0">${esc(x.z)}</div>`:''}${tpRow(x)}</div><button class="x" style="color:var(--ac)" onclick="lesOpen('${x.id}')">Материалы урока</button><button class="x" style="color:var(--ac)" onclick="tpPick('${x.id}')">Тема</button><button class="x" style="color:var(--ac)" onclick="aQuick('${x.id}')">Не была</button><button class="x" style="color:var(--ac)" onclick="lForm('${x.id}')">Изм.</button><button class="x" onclick="lDel('${x.id}')">✕</button></div>`}).join(''):'<div class="empty">В этот день уроков нет</div>'}</div><div class="mut">Расписание повторяется каждую неделю. Любой урок можно изменить или удалить, и изменения сохранятся навсегда.</div>`};
 function lForm(id){const l=id?S.sched.find(x=>x.id==id):{d:sd,s:'08:30',e:'09:10',n:'',r:'',c:'',z:''};form(id?'Изменить урок':'Новый урок',[{k:'d',l:'День',o:DF.slice(1),v:DF[l.d]},{k:'s',l:'Начало',t:'time',v:l.s,a:'required'},{k:'e',l:'Конец',t:'time',v:l.e,a:'required'},{k:'n',l:'Название',v:l.n,a:'required'},{k:'r',l:'Кабинет',v:l.r},{k:'c',l:'Комментарий',v:l.c},{k:'z',l:'Задание / текст к уроку',t:'area',v:l.z||''}],d=>{if(!d.n.trim()||d.e<=d.s){alert('Проверьте название и время');return false}const n={...l,...d,d:DF.indexOf(d.d)};if(id)Object.assign(l,n);else S.sched.push({...n,id:uid()});commit()})}
 function lDel(id){if(confirm('Удалить урок?')){S.sched=S.sched.filter(x=>x.id!=id);commit()}}
 const nList=()=>{const q=nq.toLowerCase(),l=S.notes.filter(n=>(n.t+n.x+n.sub).toLowerCase().includes(q)).sort((a,b)=>a.sub<b.sub?-1:a.sub>b.sub?1:a.date<b.date?1:-1);return l.length?l.map(n=>`<div class="li"><div><b>${esc(n.t)}</b> <span class="pill">${esc(n.sub)}</span><div style="white-space:pre-wrap">${esc(n.x)}</div><div class="mut">${dfmt(n.date)}</div></div><button class="x" style="color:var(--ac)" onclick="nForm('${n.id}')">Изм.</button><button class="x" onclick="nDel('${n.id}')">✕</button></div>`).join(''):'<div class="empty">Заметок пока нет</div>'};
@@ -227,7 +241,7 @@ function tpPick(id){const l=S.sched.find(x=>x.id==id),ts=S.prog.filter(t=>t.sub=
 function imp(){try{const d=JSON.parse($('#bk').value);if(!Array.isArray(d.grades))throw 0;if(!confirm('Заменить текущие данные?'))return;S=Object.assign({grades:[],tasks:[],sessions:[],exams:[],timer:null,seeded:1,seeded2:1,seeded3:1,seeded4:1},d);fix();commit();alert('Данные восстановлены')}catch(e){alert('Не удалось прочитать копию. Вставьте текст целиком.')}}
 function wipe(){if(confirm('Удалить все данные без возможности восстановления?')){S={grades:[],tasks:[],sessions:[],exams:[],timer:null,seeded:1,seeded2:1,seeded3:1,seeded4:1};fix();commit()}}
 const NAV=[['home','🥩','Главная'],['grades','🐑','Оценки'],['timer','🐷','Таймер'],['tasks','🏎️','Задачи'],['sched','🗓️','Расписание'],['more','⋯','Ещё']];
-function render(){const root=['calc'].includes(view)?'grades':['stats','exams','settings','notes','mist','rep','prog','fr','frv','plan','ai'].includes(view)?'more':view;$('#app').innerHTML=V[view]();$('#nav').innerHTML=NAV.map(n=>`<button class="${root==n[0]?'on':''}" onclick="${n[0]=='sched'?'sd=dow();':''}go('${n[0]}')"><b>${n[1]}</b>${n[2]}</button>`).join('');if(view=='calc')calc();if(lid&&$('#lso'))lesDraw()}
+function render(){const root=['calc','abs'].includes(view)?'grades':['stats','exams','settings','notes','mist','rep','prog','fr','frv','plan','ai'].includes(view)?'more':view;$('#app').innerHTML=V[view]();$('#nav').innerHTML=NAV.map(n=>`<button class="${root==n[0]?'on':''}" onclick="${n[0]=='sched'?'sd=dow();':''}go('${n[0]}')"><b>${n[1]}</b>${n[2]}</button>`).join('');if(view=='calc')calc();if(lid&&$('#lso'))lesDraw()}
 /* ===== PRO: доработки ===== */
 (function(){const s=document.createElement('style');s.textContent='.ta2{width:100%;min-height:90px;font:inherit;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx)}';document.head.append(s)})();
 ['Английский язык','Информатика','Программирование','Труд (технология)','Физическая культура'].forEach(n=>{if(!(n in PROG))PROG[n]=''});
@@ -276,7 +290,7 @@ const _set=V.settings;V.settings=()=>_set()+`<div class="card"><h2>Файл ко
 function expF(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='my-study-'+iso()+'.json';document.body.append(a);a.click();a.remove()}
 function impF(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>impText(String(r.result));r.readAsText(f)}
 function snap(){return new Promise(r=>{if(!db)return r();try{const q=db.transaction('kv','readwrite').objectStore('kv').put(JSON.parse(JSON.stringify(S)),'backup');q.onsuccess=()=>r();q.onerror=()=>r()}catch(e){r()}})}
-const S0=()=>({grades:[],tasks:[],sessions:[],exams:[],timer:null,seeded:1,seeded2:1,seeded3:1,seeded4:1});
+const S0=()=>({attendance:[],grades:[],tasks:[],sessions:[],exams:[],timer:null,seeded:1,seeded2:1,seeded3:1,seeded4:1});
 async function impText(t){try{const d=JSON.parse(t);if(!Array.isArray(d.grades))throw 0;if(!confirm('Заменить текущие данные? Текущее состояние будет сохранено, его можно вернуть.'))return;await snap();S=Object.assign(S0(),d);fix();commit();alert('Данные восстановлены')}catch(e){alert('Не удалось прочитать копию.')}}
 function imp(){impText($('#bk').value)}
 async function wipe(){if(confirm('Удалить все данные? Если подключено облако, они удалятся и там. Состояние устройства сохранится, его можно вернуть в настройках.')){await snap();S=S0();fix();commit()}}
@@ -286,7 +300,7 @@ function restB(){if(!db)return;const g=db.transaction('kv').objectStore('kv').ge
 let CFG=(()=>{try{return JSON.parse(localStorage.getItem('ms_cloud'))||{}}catch(e){return{}}})(),sb=null,cUser=null,cSt='off',cTmr=null,cBusy=0;
 const cD=v=>v===undefined?localStorage.getItem('ms_dirty')=='1':localStorage.setItem('ms_dirty',v?'1':'0');
 const cvKey=()=>'ms_cv_'+cUser.id,cvGet=()=>+(localStorage.getItem(cvKey())||0),cvSet=v=>localStorage.setItem(cvKey(),v);
-const AK=['grades','tasks','sessions','exams','notes','mist','topics','prog','sched','friends'],cnt=d=>AK.map(k=>(d[k]||[]).length);
+const AK=['attendance','grades','tasks','sessions','exams','notes','mist','topics','prog','sched','friends'],cnt=d=>AK.map(k=>(d[k]||[]).length);
 const cPay=()=>({...S,timer:null});
 let _sv=save;save=function(){_sv();if(CFG.url){cD(1);cSch()}};
 function cShow(s){cSt=s;if(s=='ok')localStorage.setItem('ms_last',new Date().toISOString());let e=$('#cst');if(!CFG.url){if(e)e.remove();return}if(!e){e=document.createElement('div');e.id='cst';e.style.cssText='position:fixed;top:calc(4px + env(safe-area-inset-top,0px));right:8px;z-index:6;font-size:12px;color:var(--mut);pointer-events:none';document.body.append(e)}e.textContent={off:'☁ войдите',sync:'☁ синхронизация…',ok:'☁ синхронизировано',err:'☁ нет связи',conf:'☁ объединяю'}[s]||''}
@@ -392,4 +406,34 @@ async function cForgot(){const e=($('#cem')||{}).value;if(!sb||!e){alert('Вве
 
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 idb().then(load).then(()=>{fix();_sv();render()}).then(cInit);
+
+/* ===== v2: пропуски, обратный отсчёт, триместры ===== */
+const _fixA=fix;fix=function(){_fixA();if(!Array.isArray(S.attendance))S.attendance=[]};
+const _goA=go;go=function(v,x){if(v=='grades'&&view!='grades')trf=2;_goA(v,x)};
+const dfmtL=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(d||'');return m?new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString('ru',{day:'numeric',month:'long'}):'без даты'};
+const attOf=n=>(S.attendance||[]).filter(a=>!n||a.sub==n).sort((x,y)=>x.date<y.date?1:x.date>y.date?-1:0);
+const attDup=(n,d,l,skip)=>(S.attendance||[]).find(a=>a.id!=skip&&a.sub==n&&a.date==d&&(a.lid||'')==(l||''));
+function aForm(id,pre){const a=id?S.attendance.find(x=>x.id==id):Object.assign({sub:SUBS[sub]||SUBS[0],date:iso(),reason:'',c:''},pre);if(!a)return;
+form(id?'Изменить отсутствие':'Отметить отсутствие',[{k:'sub',l:'Предмет',o:allSubs(a.sub),v:a.sub},{k:'date',l:'Дата',t:'date',v:a.date,a:'required'},{k:'reason',l:'Причина (необязательно)',v:a.reason},{k:'c',l:'Комментарий (необязательно)',v:a.c}],d=>{
+if(!d.date)return false;if(attDup(d.sub,d.date,a.lid,id)){alert('Отсутствие на этом уроке в эту дату уже отмечено. Его можно изменить в списке.');return false}
+if(id)Object.assign(a,{sub:d.sub,date:d.date,reason:d.reason.trim(),c:d.c.trim()});else S.attendance.push({id:uid(),sub:d.sub,date:d.date,reason:d.reason.trim(),c:d.c.trim(),lid:a.lid||''});commit()})}
+function aDel(id){if(confirm('Удалить запись об отсутствии?')){S.attendance=S.attendance.filter(a=>a.id!=id);commit()}}
+function aQuick(lid){const x=S.sched.find(l=>l.id==lid);if(!x)return;const d=new Date();d.setDate(d.getDate()+(+sd-dow()));const date=iso(d),ex=attDup(x.n,date,lid);if(ex)return aForm(ex.id);aForm(null,{sub:x.n,date,lid})}
+const aRow=(a,sh)=>`<div class="li"><div><b>Отсутствовала на уроке</b>${sh?' · '+esc(a.sub):''}<div class="mut">Дата: ${dfmtL(a.date)}${a.reason?'<br>Причина: '+esc(a.reason):''}${a.c?'<br>'+esc(a.c):''}</div></div><div><button class="x" style="color:var(--ac)" onclick="aForm('${a.id}')">Изм.</button><button class="x" onclick="aDel('${a.id}')">Удалить</button></div></div>`;
+const _grA=V.grades;V.grades=()=>{let h=_grA();if(sub!=null){const n=SUBS[sub],l=attOf(n),b='<button class="b" style="width:100%;margin-bottom:12px" onclick="gForm()">+ Добавить оценку</button>';h=h.replace(b,m=>m+'<button class="b2" style="width:100%;margin-bottom:12px" onclick="aForm()">+ Отметить отсутствие</button>');return h+`<div class="card"><h2>Пропуски по предмету: ${l.length}</h2>${l.length?l.map(a=>aRow(a)).join(''):'<div class="mut">Пропусков нет</div>'}</div>`}
+const c=SUBS.map(n=>[n,attOf(n).length]).filter(x=>x[1]);return h+`<div class="card"><h2>Пропуски: ${attOf().length}</h2>${c.length?c.map(x=>`<div class="li"><div>${esc(x[0])}</div><b>${x[1]}</b></div>`).join(''):'<div class="mut">Пропусков нет</div>'}<button class="b2" style="width:100%;margin-top:8px" onclick="go('abs')">История пропусков</button></div>`};
+V.abs=()=>{const l=attOf();return`<button class="b2 sm" onclick="go('grades')">← Оценки</button><h1>Пропуски</h1><button class="b" style="width:100%;margin-bottom:12px" onclick="aForm()">+ Отметить отсутствие</button><div class="card"><h2>Всего: ${l.length}</h2>${l.length?l.map(a=>aRow(a,1)).join(''):'<div class="empty">Пропусков нет</div>'}</div>`};
+function lessonState(now,sched){const sec=now.getHours()*3600+now.getMinutes()*60+now.getSeconds(),d=((now.getDay()+6)%7)+1,py=d==1?7:d-1,iv=[];
+sched.forEach(x=>{if(!x||!x.s||!x.e)return;const s=tm(x.s)*60,e=tm(x.e)*60;if(isNaN(s)||isNaN(e))return;const cr=e<=s,xd=+x.d;if(xd==d)iv.push({x,s,e:cr?e+86400:e});if(xd==py&&cr)iv.push({x,s:s-86400,e})});
+iv.sort((a,b)=>a.s-b.s);const cur=iv.find(i=>i.s<=sec&&sec<i.e);
+if(cur)return{k:'cur',x:cur.x,s:cur.s,e:cur.e,left:cur.e-sec,pct:Math.round((sec-cur.s)/(cur.e-cur.s)*100)};
+const nx=iv.find(i=>i.s>sec);if(nx)return{k:'brk',x:nx.x,left:nx.s-sec};return{k:iv.length?'end':'none'}}
+const lcF=n=>{const h=Math.floor(n/3600),m=Math.floor(n%3600/60),c=n%60,p=v=>String(v).padStart(2,'0');return(h?h+':'+p(m):p(m))+':'+p(c)};
+function lcInner(){const sc=S.sched||[];if(!sc.length)return'';const t=lessonState(new Date(),sc),r=x=>x.r?' · каб. '+esc(x.r):'';
+if(t.k=='cur')return`<h2>Идёт урок</h2><b style="font-size:20px">${esc(t.x.n)}</b><div class="mut">Урок: ${t.x.s}–${t.x.e}${r(t.x)}</div><div class="mut" style="margin-top:8px">До конца урока</div><div class="big" style="font-variant-numeric:tabular-nums">${lcF(t.left)}</div><div class="bar"><i style="width:${t.pct}%"></i></div><div class="mut">${t.pct}%</div>`;
+if(t.k=='brk')return`<h2>Перемена</h2><div class="mut">До следующего урока</div><div class="big" style="font-variant-numeric:tabular-nums">${lcF(t.left)}</div><div class="mut">Дальше: <b>${esc(t.x.n)}</b>, начало ${t.x.s}${r(t.x)}</div>`;
+return`<h2>Уроки</h2><b>${t.k=='end'?'Уроки на сегодня закончились':'Сегодня уроков нет'}</b>`}
+const _hmA=V.home;V.home=()=>{const h=_hmA(),c=lcInner();if(!c)return h;const card=`<div class="card" id="lcd">${c}</div>`,i=h.search(/<div class="(card|grid)"/);return i<0?h+card:h.slice(0,i)+card+h.slice(i)};
+setInterval(()=>{const e=$('#lcd');if(!e||document.hidden)return;const h=lcInner();if(h&&e.innerHTML!==h)e.innerHTML=h},1000);
+document.addEventListener('focusin',e=>{if(e.target.closest&&e.target.closest('.sheet'))setTimeout(()=>e.target.scrollIntoView({block:'center',behavior:'smooth'}),300)});
 </script></body></html>
